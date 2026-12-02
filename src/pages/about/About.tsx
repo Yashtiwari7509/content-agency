@@ -58,7 +58,7 @@ const About = () => {
   }, []);
 
   return (
-    <div className="relative w-screen flex">
+    <div className="relative w-full flex">
       <div className="w-full bg-background absolute top-0 z-0 hero-bg-mask h-[clamp(700px,100vh,800px)]"></div>
       <section className="absolute w-full top-0 z-0 h-[70vh]">
         <div className="absolute clouds top-40 left-1/7 z-0">
@@ -69,7 +69,7 @@ const About = () => {
         </div>
       </section>
 
-      <div className="h-screen w-screen top-0 pin-about flex">
+      <div className="h-screen w-full top-0 pin-about flex">
         <div className="w-4xl mx-auto h-full relative">
           <div className="hero-wrap">
             <div className="glass-card">

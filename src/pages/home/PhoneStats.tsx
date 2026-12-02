@@ -462,7 +462,7 @@ const PhoneStats = () => {
     <section
       ref={sectionRef}
       id="phone-section"
-      className="PhoneStats relative w-screen h-[190vh] lg:h-[210vh] pointer-events-none pb-20 md:pb-0"
+      className="PhoneStats relative w-full h-[190vh] lg:h-[210vh] pointer-events-none pb-20 md:pb-0"
     >
       <DesktopOnly>
         <PhoneVideo />

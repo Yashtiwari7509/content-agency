@@ -86,6 +86,10 @@
   * {
     @apply border-border outline-ring/50 select-none;
   }
+  html,
+  body {
+    overflow-x: clip;
+  }
   body {
     @apply bg-white text-foreground;
   }
@@ -123,7 +127,7 @@
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 100vw;
+  width: 100%;
 
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -209,6 +213,10 @@
 /* @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  html,
+  body {
+    overflow-x: clip;
   }
   body {
     @apply bg-white text-foreground;

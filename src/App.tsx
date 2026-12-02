@@ -46,7 +46,7 @@ function App() {
         root
       />
       <ContactProvider>
-        <div ref={mainRef} className="relative w-screen overflow-x-hidden">
+        <div ref={mainRef} className="relative w-full overflow-x-hidden">
           <NavbarTop />
           <ContactModal />
 

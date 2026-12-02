@@ -159,7 +159,7 @@ const InfiniteSlider = ({
   }, []);
 
   return (
-    <div className="h-fit w-screen flex flex-col items-center justify-center py-8 px-4">
+    <div className="h-fit w-full flex flex-col items-center justify-center py-8 px-4">
       <div className="relative w-full  h-[120px]!" style={{ height: `${boxHeight}px` }}>
         <div
           data-cursor="drag"

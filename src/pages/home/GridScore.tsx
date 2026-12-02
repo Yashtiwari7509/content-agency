@@ -160,7 +160,7 @@ const GridScore = () => {
     });
   });
   return (
-    <section id="score" className="w-screen  p-2 overflow-x-hidden relative py-20">
+    <section id="score" className="w-full  p-2 overflow-x-hidden relative py-20">
       <SectionHeader
         label="Stats"
         title="Our Success"

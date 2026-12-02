@@ -16,7 +16,7 @@ const PhoneVideo = () => {
 
   return (
     <>
-      <div className="w-screen h-screen absolute top-0 canvas-wrapper">
+      <div className="w-full h-screen absolute top-0 canvas-wrapper">
         <Canvas
           id="canvas"
           className="w-full absolute top-0 h-full pointer-events-auto! bg-transparent z-10"

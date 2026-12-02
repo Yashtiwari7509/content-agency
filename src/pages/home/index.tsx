@@ -59,7 +59,7 @@ const Home = () => {
   return (
     <>
       <TeamLineup />
-      <div className="w-screen relative">
+      <div className="w-full relative">
         <Hero />
         <ApertureCardSlider />
         <GridScore />

@@ -184,7 +184,7 @@ export function NavbarTop() {
   const isHome = location.pathname === "/";
 
   return (
-    <div className="fixed inset-x-0 top-6 z-50 flex w-screen justify-center px-4">
+    <div className="fixed inset-x-0 top-6 z-50 flex w-full justify-center px-4">
       {/* Desktop */}
       <div
         className={cn(
@@ -288,7 +288,7 @@ export function NavbarTop() {
       </div>
 
       {/* Mobile */}
-      <div className="mx-auto w-full max-w-[calc(100vw-2rem)] sm:hidden">
+      <div className="mx-auto w-full max-w-full sm:hidden">
         <div
           className={cn(
             "flex items-center justify-between rounded-full px-3 py-2 transition-[background-color,border-color] duration-700 backdrop border border-white/40",
