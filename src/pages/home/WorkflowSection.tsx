@@ -1,14 +1,47 @@
 import { useRef, useState, useCallback, type ReactNode, type Ref, type CSSProperties } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
 import { Video, Scissors, Film, Palette, CheckCircle2, ChevronRight } from "lucide-react";
 import StackedCardSlider from "@/components/StackedCardSlider";
 import SectionHeader from "@/components/SectionHeader";
 import SectionLabel from "@/components/SectionLabel";
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+function observeReveal(target: HTMLElement, animateIn: () => void, setInitial: () => void): () => void {
+  if (typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return () => {};
+  }
+
+  const rect = target.getBoundingClientRect();
+  if (rect.top < window.innerHeight * 0.95) {
+    return () => {};
+  }
+
+  if (typeof IntersectionObserver === "undefined") {
+    return () => {};
+  }
+
+  setInitial();
+
+  let revealed = false;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!revealed && (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight)) {
+          revealed = true;
+          observer.disconnect();
+          animateIn();
+          break;
+        }
+      }
+    },
+    { rootMargin: "0px 0px 60px 0px", threshold: 0.01 },
+  );
+
+  observer.observe(target);
+  return () => {
+    observer.disconnect();
+  };
+}
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
@@ -133,9 +166,14 @@ export default function WorkflowSection() {
         filter: "blur(10px)",
         duration: 0.22,
         ease: "power2.in",
+        overwrite: true,
         onComplete: contextSafe(() => {
           setActive(index);
-          gsap.fromTo(".wf-step-body", { filter: "blur(10px)" }, { filter: "blur(0px)", duration: 0.38, ease: "power3.out" });
+          gsap.fromTo(
+            ".wf-step-body",
+            { filter: "blur(10px)" },
+            { filter: "blur(0px)", duration: 0.38, ease: "power3.out", overwrite: true },
+          );
         }),
       });
 
@@ -149,78 +187,62 @@ export default function WorkflowSection() {
     [active, stepsCount, contextSafe],
   );
 
-  // Scroll-triggered entrance
+  // Viewport-triggered entrance (uses IntersectionObserver so layout shifts above never leave the panel invisible)
   useGSAP(
     () => {
-      // Header reveal
-      const headSplit = SplitText.create(".wf-heading", {
-        type: "words,lines",
-        mask: "lines",
-      });
+      const cleanups: Array<() => void> = [];
 
-      gsap.from(headSplit.words, {
-        yPercent: 110,
-        opacity: 0,
-        stagger: 0.06,
-        duration: 0.9,
-        ease: "power4.out",
-        immediateRender: false,
-        scrollTrigger: {
-          trigger: headerRef.current,
-          start: "top 85%",
-          once: true,
-        },
-      });
-
-      gsap.from(".wf-kicker", {
-        opacity: 0,
-        y: 16,
-        duration: 0.6,
-        ease: "power3.out",
-        immediateRender: false,
-        scrollTrigger: {
-          trigger: headerRef.current,
-          start: "top 85%",
-          once: true,
-        },
-      });
-
-      // Step pills stagger in — use ref trigger, immediateRender:false prevents opacity:0 on mount
       if (pillsRowRef.current) {
         const pills = pillsRowRef.current.querySelectorAll(".wf-pill");
-        gsap.from(pills, {
-          opacity: 0,
-          y: 30,
-          stagger: 0.08,
-          duration: 0.65,
-          ease: "expo.out",
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: pillsRowRef.current,
-            start: "top 90%",
-            once: true,
-          },
-        });
+        if (pills.length > 0) {
+          cleanups.push(
+            observeReveal(
+              pillsRowRef.current,
+              () => {
+                gsap.to(pills, {
+                  opacity: 1,
+                  y: 0,
+                  stagger: 0.08,
+                  duration: 0.65,
+                  ease: "expo.out",
+                  clearProps: "opacity,transform",
+                });
+              },
+              () => {
+                gsap.set(pills, { opacity: 0, y: 30 });
+              },
+            ),
+          );
+        }
       }
 
-      // Content panel — use ref, immediateRender:false
       if (panelRef.current) {
-        gsap.from(panelRef.current, {
-          opacity: 0,
-          y: 50,
-          duration: 0.8,
-          ease: "expo.out",
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: panelRef.current,
-            start: "top 92%",
-            once: true,
-          },
-        });
+        const panel = panelRef.current;
+        cleanups.push(
+          observeReveal(
+            panel,
+            () => {
+              gsap.to(panel, {
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                ease: "expo.out",
+                clearProps: "opacity,transform",
+              });
+            },
+            () => {
+              gsap.set(panel, { opacity: 0, y: 50 });
+            },
+          ),
+        );
       }
 
       // Progress bar initial
       gsap.set(progressBarRef.current, { width: `${(1 / stepsCount) * 100}%` });
+
+      return () => {
+        cleanups.forEach((cleanup) => cleanup());
+      };
     },
     { scope: sectionRef },
   );
@@ -353,17 +375,38 @@ function useLoop(build: (tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc) => 
   useGSAP(
     () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const el = ref.current;
+      if (!el) return;
+
       const tl = gsap.timeline({
         repeat: -1,
         repeatDelay: 1.2,
-        scrollTrigger: {
-          trigger: ref.current,
-          start: "top 90%",
-          end: "bottom 5%",
-          toggleActions: "play pause resume pause",
-        },
+        paused: true,
       });
       build(tl, gsap.utils.selector(ref));
+
+      if (typeof IntersectionObserver === "undefined") {
+        tl.play();
+        return;
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              tl.play();
+            } else {
+              tl.pause();
+            }
+          }
+        },
+        { threshold: 0.05 },
+      );
+
+      observer.observe(el);
+      return () => {
+        observer.disconnect();
+      };
     },
     { scope: ref },
   );
