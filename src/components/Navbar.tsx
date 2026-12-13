@@ -62,6 +62,42 @@ function NavDropdown({
 }: NavDropdownProps) {
   const openedByHoverRef = useRef(false);
   const lastPointerTypeRef = useRef<string>("");
+  const highlightRef = useRef<HTMLDivElement>(null);
+  const isPillVisibleRef = useRef(false);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const { contextSafe } = useGSAP();
+
+  const highlightItem = contextSafe((idx: number, el: HTMLAnchorElement | null) => {
+    setHoveredIdx(idx);
+    const pill = highlightRef.current;
+    if (!pill || !el) return;
+
+    if (!isPillVisibleRef.current) {
+      isPillVisibleRef.current = true;
+      gsap.set(pill, { y: el.offsetTop, height: el.offsetHeight });
+      gsap.to(pill, { opacity: 1, duration: 0.18, ease: "power2.out", overwrite: "auto" });
+    } else {
+      gsap.to(pill, {
+        y: el.offsetTop,
+        height: el.offsetHeight,
+        opacity: 1,
+        duration: 0.25,
+        ease: "power3.out",
+        overwrite: "auto",
+      });
+    }
+  });
+
+  const clearHighlight = contextSafe(() => {
+    setHoveredIdx(null);
+    isPillVisibleRef.current = false;
+    if (!highlightRef.current) return;
+    gsap.to(highlightRef.current, { opacity: 0, duration: 0.18, ease: "power2.out", overwrite: "auto" });
+  });
+
+  useEffect(() => {
+    if (!isOpen) clearHighlight();
+  }, [isOpen]);
 
   return (
     <div
@@ -108,6 +144,14 @@ function NavDropdown({
 
       <div
         role="menu"
+        onPointerLeave={(e) => {
+          if (e.pointerType === "mouse") clearHighlight();
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            clearHighlight();
+          }
+        }}
         className={cn(
           "absolute left-0 top-full mt-3 z-50 p-1 rounded-2xl border-black/10 border bg-white",
           "whitespace-nowrap transition-[opacity,transform] duration-150 ease-out",
@@ -115,11 +159,21 @@ function NavDropdown({
           panelWidth,
         )}
       >
-        {items.map((item) => (
+        <div
+          ref={highlightRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1 right-1 top-0 rounded-xl bg-black opacity-0"
+        />
+
+        {items.map((item, idx) => (
           <a
             key={item.name}
             role="menuitem"
             href={item.link}
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") highlightItem(idx, e.currentTarget);
+            }}
+            onFocus={(e) => highlightItem(idx, e.currentTarget)}
             onClick={(e) => {
               if (onItemClick) {
                 e.preventDefault();
@@ -128,7 +182,10 @@ function NavDropdown({
               openedByHoverRef.current = false;
               onClose?.();
             }}
-            className="block cursor-pointer rounded-xl font-light px-3.5 py-2.5 text-[13px] transition-colors hover:bg-black hover:text-white"
+            className={cn(
+              "relative z-10 block cursor-pointer rounded-xl font-light px-3.5 py-2.5 text-[13px] transition-colors duration-200",
+              hoveredIdx === idx ? "text-white" : "text-neutral-900",
+            )}
           >
             {item.name}
           </a>
