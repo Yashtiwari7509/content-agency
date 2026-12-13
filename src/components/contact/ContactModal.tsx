@@ -97,7 +97,7 @@ export function ContactModal() {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center p-4 sm:items-center sm:p-6"
+      className="fixed inset-0 z-100 flex items-end justify-center p-4 sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="contact-modal-title"

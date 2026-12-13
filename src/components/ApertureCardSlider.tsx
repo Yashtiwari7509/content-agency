@@ -298,7 +298,7 @@ export default function ApertureCardSlider({
   );
 
   return (
-    <section ref={containerRef} className={cn("lg:min-h-[800px] relative overflow-hidden bg-transparent py-8 mt-20", className)}>
+    <section ref={containerRef} className={cn("lg:min-h-200 relative overflow-hidden bg-transparent py-8 mt-20", className)}>
       <div className=" flex flex-col items-center gap-10 lg:gap-40">
         <div
           ref={textBlockRef}
@@ -319,9 +319,9 @@ export default function ApertureCardSlider({
         </div>
         <div
           ref={stageRef}
-          className="relative flex h-[440px] w-full items-center justify-center perspective-distant lg:scale-150 pointer-events-none"
+          className="relative flex h-110 w-full items-center justify-center perspective-distant lg:scale-150 pointer-events-none"
         >
-          <div className="relative h-[390px] w-[220px] transform-3d">
+          <div className="relative h-97.5 w-55 transform-3d">
             {cards.map((card, i) => {
               const isLandscape = card.ratio === "16/9";
 
@@ -342,7 +342,7 @@ export default function ApertureCardSlider({
                   }}
                   className={cn(
                     "absolute overflow-hidden rounded-2xl will-change-[transform,filter,opacity] border pointer-events-auto",
-                    isLandscape ? "left-1/2 top-1/2 -ml-[170px] -mt-[95.5px] h-[191px] w-[340px] origin-center" : "inset-0 h-full w-full",
+                    isLandscape ? "left-1/2 top-1/2 -ml-42.5 mt-[-95.5px] h-47.75 w-85 origin-center" : "inset-0 h-full w-full",
                   )}
                   onMouseEnter={pauseOnHover}
                   onMouseLeave={resumeOnLeave}

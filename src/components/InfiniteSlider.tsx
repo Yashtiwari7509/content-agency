@@ -160,11 +160,11 @@ const InfiniteSlider = ({
 
   return (
     <div className="h-fit w-full flex flex-col items-center justify-center py-8 px-4">
-      <div className="relative w-full  h-[120px]!" style={{ height: `${boxHeight}px` }}>
+      <div className="relative w-full h-30!" style={{ height: `${boxHeight}px` }}>
         <div
           data-cursor="drag"
           ref={wrapperRef}
-          className="absolute  h-[120px]!  cursor-grab active:cursor-grabbing"
+          className="absolute h-30! cursor-grab active:cursor-grabbing"
           style={{
             width: "100%",
             top: "0",
@@ -187,7 +187,7 @@ const InfiniteSlider = ({
                   <figure
                     key={review.username}
                     style={{ transform: `translateX(${i * 350}px)`, willChange: "auto" }}
-                    className="absolute h-[120px]  w-[350px] px-4"
+                    className="absolute h-30 w-87.5 px-4"
                   >
                     <div className="absolute -z-10 w-full h-full radial-blur-b"></div>
                     <div

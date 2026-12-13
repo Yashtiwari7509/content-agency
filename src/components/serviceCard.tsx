@@ -19,7 +19,7 @@ export default function ServiceCard({
       {/* Top visual section */}
       <div className="relative h-12">
         {/* Top right label */}
-        <div className="absolute right-[18px] top-4 text-right">
+        <div className="absolute right-4.5 top-4 text-right">
           <span className="m-0 text-xl font-semibold leading-[1.4] tracking-[0.01em] text-black text-shadow-2xs">{appLabel}</span>
         </div>
       </div>

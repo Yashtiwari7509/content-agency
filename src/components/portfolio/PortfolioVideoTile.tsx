@@ -65,7 +65,7 @@ const PortfolioVideoTile = ({ video, playbackId, label, wasDragged }: PortfolioV
               className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
             />
           ) : (
-            <div className="h-full w-full bg-gradient-to-br from-slate-950 via-slate-800 to-indigo-950" aria-hidden />
+            <div className="h-full w-full bg-linear-to-br from-slate-950 via-slate-800 to-indigo-950" aria-hidden />
           )}
 
           {/* {<div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/15 to-black/10" />} */}

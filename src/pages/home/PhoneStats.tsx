@@ -80,7 +80,7 @@ function PageFloatingStats() {
               </div>
             </div>
 
-            <div className="mt-5 hidden max-w-[280px] text-[12px] leading-relaxed text-gray-500">
+            <div className="mt-5 hidden max-w-70 text-[12px] leading-relaxed text-gray-500">
               Every short is engineered to capture attention, hold retention, and turn passive scrolling into measurable reach.
             </div>
           </div>
@@ -95,11 +95,11 @@ function PageFloatingStats() {
         {/* =====================================================
             RETENTION CARD
         ====================================================== */}
-        <div data-reveal="card" className={`${card} col-span-6 h-[200px] p-6 md:p-7`}>
+        <div data-reveal="card" className={`${card} col-span-6 h-50 p-6 md:p-7`}>
           <div className="relative z-10 flex h-full flex-col justify-between">
             <h3 className="text-[15px] font-semibold tracking-tight text-gray-900">Avg retention</h3>
 
-            <p id="stat-retention" className="text-[48px] leading-none tracking-[-0.05em] text-gray-950 md:text-[58px]">0%</p>
+            <p id="stat-retention" className="text-[48px] leading-none tracking-tighter text-gray-950 md:text-[58px]">0%</p>
 
             <div className="mt-3 flex items-center gap-2">
               <div className="rounded-full bg-background/10 px-2 py-1 text-[9px] uppercase tracking-wider text-background">+39%</div>
@@ -111,12 +111,12 @@ function PageFloatingStats() {
         {/* =====================================================
             WATCH TIME CARD
         ====================================================== */}
-        <div data-reveal="card" className={`${card} col-span-6 h-[200px] p-6 md:p-7`}>
+        <div data-reveal="card" className={`${card} col-span-6 h-50 p-6 md:p-7`}>
           <div className="relative z-10 flex h-full flex-col justify-between">
             <h3 className="text-[15px] font-semibold tracking-tight text-gray-900">Average watch time</h3>
 
             <div className="flex items-baseline gap-2">
-              <p id="stat-watch" className="text-[52px] leading-none tracking-[-0.05em] text-gray-950 md:text-[62px]">0</p>
+              <p id="stat-watch" className="text-[52px] leading-none tracking-tighter text-gray-950 md:text-[62px]">0</p>
               <sup className="text-[13px] font-semibold text-gray-400">sec</sup>
             </div>
 
@@ -127,11 +127,11 @@ function PageFloatingStats() {
         {/* =====================================================
             CATEGORY CARD
         ====================================================== */}
-        <div data-reveal="card" className={`${card} col-span-12 h-[180px] sm:h-[150px] p-7 md:p-8`}>
+        <div data-reveal="card" className={`${card} col-span-12 h-45 sm:h-37.5 p-7 md:p-8`}>
           <div className="relative z-10 flex h-full flex-col justify-between sm:flex-row md:items-end">
             <div>
               <h3 className="text-3xl tracking-[-0.04em] text-gray-950 md:text-5xl">Health niche</h3>
-              <p className="mt-2 max-w-[280px] text-[11px] leading-relaxed text-gray-500">
+              <p className="mt-2 max-w-70 text-[11px] leading-relaxed text-gray-500">
                 Content built around high-intent topics with strong repeat viewing and organic discovery.
               </p>
             </div>
@@ -151,7 +151,7 @@ function PageFloatingStats() {
         {/* =====================================================
             OPTIONAL MINI CARD
         ====================================================== */}
-        <div data-reveal="card" className={`${card} col-span-12 min-h-[120px] p-6`}>
+        <div data-reveal="card" className={`${card} col-span-12 min-h-30 p-6`}>
           <div className="flex h-full items-center justify-between">
             <div>
               <h3 className="mt-2 text-3xl md:text-5xl tracking-tight text-gray-950">Consistent growth.</h3>
@@ -201,7 +201,7 @@ function PanelB() {
         {steps.map((s, i) => (
           <div key={i}>
             <div
-              className={`rounded-[14px] border px-4 py-3 text-[11px] font-medium leading-relaxed transition-colors duration-300 hover:border-background/40 hover:bg-background/[0.06] 
+              className={`rounded-[14px] border px-4 py-3 text-[11px] font-medium leading-relaxed transition-colors duration-300 hover:border-background/40 hover:bg-background/6
               }`}
             >
               {s.label}
@@ -230,7 +230,7 @@ function PanelB() {
           ))}
         </div>
 
-        <div className="mt-5 h-px w-full bg-black/[0.06]" />
+        <div className="mt-5 h-px w-full bg-black/6" />
 
         <p className="mt-4 text-[11px] leading-relaxed text-gray-500">
           One long-form conversation transformed into a complete short-form content system.
@@ -254,7 +254,7 @@ function PanelC() {
 
   return (
     <div className={card}>
-      <div className="pointer-events-none absolute -bottom-20 -left-20 h-44 w-44 rounded-full bg-background/[0.05] blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-20 -left-20 h-44 w-44 rounded-full bg-background/5 blur-3xl" />
 
       {/* Header */}
       <div className="relative z-10 mb-7 flex items-start justify-between">
@@ -269,14 +269,14 @@ function PanelC() {
       </div>
 
       {/* Features */}
-      <div className="relative z-10 flex flex-col gap-[9px]">
+      <div className="relative z-10 flex flex-col gap-2.25">
         {content.map((c, i) => (
           <div key={i} className="flex items-center gap-2">
-            <div className={`h-[7px] w-[7px] flex-shrink-0 rounded-full bg-background`} />
-            <div className="h-px w-4 flex-shrink-0 bg-black" />
+            <div className={`h-1.75 w-1.75 shrink-0 rounded-full bg-background`} />
+            <div className="h-px w-4 shrink-0 bg-black" />
 
             <div
-              className={`flex-1 rounded-[12px] border px-3 py-2 transition-colors duration-300 hover:border-background/40 hover:bg-background/[0.06] }`}
+              className={`flex-1 rounded-[12px] border px-3 py-2 transition-colors duration-300 hover:border-background/40 hover:bg-background/6 }`}
             >
               <div className="text-[11px] font-semibold text-gray-800">{c.title}</div>
               <div className="mt-0.5 text-[9px] leading-relaxed text-gray-400">{c.sub}</div>
@@ -287,7 +287,7 @@ function PanelC() {
 
       {/* Bottom statement */}
       <div className="relative z-10 mt-auto pt-7">
-        <div className="h-px w-full bg-black/[0.06]" />
+        <div className="h-px w-full bg-black/6" />
 
         <div className="mt-4 flex items-center justify-between">
           <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-gray-400">Editing system</div>
@@ -325,9 +325,9 @@ function PanelD() {
         <div>
           <div className="mb-4 text-[9px] font-semibold uppercase tracking-[0.14em] text-gray-400">Before</div>
 
-          <div className="flex h-20 items-end gap-[4px]">
+          <div className="flex h-20 items-end gap-1">
             {before.map((h, i) => (
-              <div key={i} className="flex-1 rounded-t-[3px] bg-black/[0.10]" style={{ height: `${h}%` }} />
+              <div key={i} className="flex-1 rounded-t-[3px] bg-black/10" style={{ height: `${h}%` }} />
             ))}
           </div>
 
@@ -339,7 +339,7 @@ function PanelD() {
         <div>
           <div className="mb-4 text-[9px] font-semibold uppercase tracking-[0.14em] text-background">After</div>
 
-          <div className="flex h-20 items-end gap-[4px]">
+          <div className="flex h-20 items-end gap-1">
             {after.map((h, i) => (
               <div
                 key={i}
@@ -356,12 +356,12 @@ function PanelD() {
 
       {/* Bottom result */}
       <div className="relative z-10 mt-auto pt-8">
-        <div className="h-px w-full bg-black/[0.06]" />
+        <div className="h-px w-full bg-black/6" />
 
         <div className="mt-5 flex items-end justify-between">
           <div>
             <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-gray-400">Retention lift</div>
-            <p className="mt-1 text-[28px] font-semibold tracking-[-0.05em] text-gray-950">+45%</p>
+            <p className="mt-1 text-[28px] font-semibold tracking-tighter text-gray-950">+45%</p>
           </div>
 
           <div className="text-right text-[11px] font-semibold text-background">
@@ -422,10 +422,10 @@ function PageTabbed() {
           <button
             key={tab.id}
             onPointerEnter={() => switchTab(tab.id)}
-            className={`rounded-full px-4 py-[6px] text-[11px] font-medium tracking-wide border transition-[scale,color,background-color,border-color] duration-300 cursor-pointer hover:scale-[1.04] active:scale-[0.97] ${
+            className={`rounded-full px-4 py-1.5 text-[11px] font-medium tracking-wide border transition-[scale,color,background-color,border-color] duration-300 cursor-pointer hover:scale-[1.04] active:scale-[0.97] ${
               active === tab.id
                 ? "bg-background text-white border-background"
-                : "bg-transparent text-gray-500 border-black/15 hover:border-background/50 hover:bg-background/[0.06] hover:text-background"
+                : "bg-transparent text-gray-500 border-black/15 hover:border-background/50 hover:bg-background/6 hover:text-background"
             }`}
           >
             {tab.label}

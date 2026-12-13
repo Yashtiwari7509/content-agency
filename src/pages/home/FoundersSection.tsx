@@ -43,8 +43,8 @@ export default function FoundersSection() {
   return (
     <section id="founders" ref={sectionRef} className="relative w-full overflow-hidden bg-white pt-20 pb-0">
       {/* Ambient blobs */}
-      <div className="pointer-events-none absolute -left-36 top-0 h-[500px] w-[500px] rounded-full bg-[radial-gradient(circle,rgba(29,158,117,0.1)_0%,transparent_70%)] blur-[120px]" />
-      <div className="pointer-events-none absolute -right-36 top-0 h-[500px] w-[500px] rounded-full bg-[radial-gradient(circle,rgba(41,121,255,0.08)_0%,transparent_70%)] blur-[120px]" />
+      <div className="pointer-events-none absolute -left-36 top-0 h-125 w-125 rounded-full bg-[radial-gradient(circle,rgba(29,158,117,0.1)_0%,transparent_70%)] blur-[120px]" />
+      <div className="pointer-events-none absolute -right-36 top-0 h-125 w-125 rounded-full bg-[radial-gradient(circle,rgba(41,121,255,0.08)_0%,transparent_70%)] blur-[120px]" />
 
       {/* Header */}
       <SectionHeader
@@ -66,17 +66,17 @@ export default function FoundersSection() {
           >
             {/* Divider between cards on desktop */}
             {i > 0 && (
-              <div className="absolute bottom-[20%] left-0 hidden h-[40%] w-px bg-gradient-to-b from-transparent via-black/[0.08] to-transparent sm:block" />
+              <div className="absolute bottom-[20%] left-0 hidden h-[40%] w-px bg-linear-to-b from-transparent via-black/8 to-transparent sm:block" />
             )}
 
             {/* Image + label wrapper */}
-            <div className="relative w-full h-[450px] sm:h-[500px]">
+            <div className="relative w-full h-112.5 sm:h-125">
               <LazyImage
                 src={founder.src}
                 alt={founder.name}
                 loading="lazy"
                 className={[
-                  "absolute bottom-0 left-1/2 pt-3 -translate-x-1/2 w-full max-w-[270px] sm:max-w-none sm:w-auto sm:h-full object-contain object-bottom",
+                  "absolute bottom-0 left-1/2 pt-3 -translate-x-1/2 w-full max-w-67.5 sm:max-w-none sm:w-auto sm:h-full object-contain object-bottom",
                   "transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
                   "group-hover:scale-[1.03] group-hover:-translate-y-1.5 group-hover:-translate-x-1/2",
                 ].join(" ")}

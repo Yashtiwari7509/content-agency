@@ -386,7 +386,7 @@ function Stage({ accent, r, children }: { accent: string; r: Ref<HTMLDivElement>
           backgroundSize: "16px 16px",
         } as CSSProperties
       }
-      className="relative flex aspect-[4/3] w-full flex-col gap-3 overflow-hidden rounded-2xl p-4 ring-1 ring-black/[0.06]"
+      className="relative flex aspect-4/3 w-full flex-col gap-3 overflow-hidden rounded-2xl p-4 ring-1 ring-black/6"
     >
       {children}
     </div>
@@ -396,7 +396,7 @@ function Stage({ accent, r, children }: { accent: string; r: Ref<HTMLDivElement>
 /** White raised surface */
 const Card = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
   <div
-    className={`rounded-xl bg-white shadow-[0_1px_0_rgba(0,0,0,.04),0_14px_30px_-14px_rgba(15,17,20,.28)] ring-1 ring-black/[0.05] ${className}`}
+    className={`rounded-xl bg-white shadow-[0_1px_0_rgba(0,0,0,.04),0_14px_30px_-14px_rgba(15,17,20,.28)] ring-1 ring-black/5 ${className}`}
   >
     {children}
   </div>
@@ -410,7 +410,7 @@ const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${Str
 const BARS = Array.from({ length: 52 }, (_, i) => 16 + 76 * Math.abs(Math.sin(i * 0.71) * Math.cos(i * 0.23)));
 
 const Bars = ({ fill }: { fill: string }) => (
-  <div className="absolute inset-0 flex items-center gap-[3px]">
+  <div className="absolute inset-0 flex items-center gap-0.75">
     {BARS.map((h, i) => (
       <span key={i} data-bar className="flex-1 rounded-full" style={{ height: `${h}%`, background: fill }} />
     ))}
@@ -453,7 +453,7 @@ export function UploadVisual({ accent }: VP) {
           <div className="grid h-9 w-9 place-items-center rounded-lg" style={{ background: tint(14) }}>
             <svg
               viewBox="0 0 24 24"
-              className="h-4.5 w-4.5 h-[18px] w-[18px]"
+              className="h-4.5 w-4.5"
               fill="none"
               stroke="var(--a)"
               strokeWidth="1.8"
@@ -485,7 +485,7 @@ export function UploadVisual({ accent }: VP) {
             100%
           </span>
           <div className="mb-1.5 h-1 w-1/2 overflow-hidden rounded-full bg-black/[0.07]">
-            <div data-prog className="h-full origin-left rounded-full bg-[var(--a)]" />
+            <div data-prog className="h-full origin-left rounded-full bg-(--a)" />
           </div>
         </div>
       </Card>
@@ -510,7 +510,7 @@ const SEGS = [
 const HATCH = "repeating-linear-gradient(135deg, rgba(15,17,20,.16) 0 2px, transparent 2px 7px)";
 
 const Track = ({ audio }: { audio?: boolean }) => (
-  <div className="flex h-10 w-full overflow-hidden rounded-lg bg-black/[0.04]">
+  <div className="flex h-10 w-full overflow-hidden rounded-lg bg-black/4">
     {SEGS.map((s, i) => (
       <div
         key={i}
@@ -615,7 +615,7 @@ export function BrollVisual({ accent }: VP) {
   return (
     <Stage accent={accent} r={r}>
       <div
-        className="relative aspect-video w-full overflow-hidden rounded-xl shadow-[0_14px_30px_-14px_rgba(15,17,20,.28)] ring-1 ring-black/[0.06]"
+        className="relative aspect-video w-full overflow-hidden rounded-xl shadow-[0_14px_30px_-14px_rgba(15,17,20,.28)] ring-1 ring-black/6"
         style={{ background: `linear-gradient(160deg, ${tint(26)}, ${tint(8)}), #fff` }}
       >
         <svg viewBox="0 0 100 100" className="absolute bottom-0 left-1/2 h-[92%] -translate-x-1/2" fill="var(--a)" fillOpacity="0.22">
@@ -625,7 +625,7 @@ export function BrollVisual({ accent }: VP) {
 
         <div
           data-ov="cite"
-          className="absolute left-3 top-3 rounded-lg bg-white px-2.5 py-1.5 text-[10px] leading-tight shadow-[0_6px_16px_-8px_rgba(15,17,20,.35)] ring-1 ring-black/[0.05]"
+          className="absolute left-3 top-3 rounded-lg bg-white px-2.5 py-1.5 text-[10px] leading-tight shadow-[0_6px_16px_-8px_rgba(15,17,20,.35)] ring-1 ring-black/5"
         >
           <div className="font-medium">Cell Metabolism, 2023</div>
           <div className="text-black/45">n = 4,210</div>
@@ -633,7 +633,7 @@ export function BrollVisual({ accent }: VP) {
 
         <div
           data-ov="chart"
-          className="absolute right-3 top-3 w-[40%] rounded-lg bg-white p-2 shadow-[0_6px_16px_-8px_rgba(15,17,20,.35)] ring-1 ring-black/[0.05]"
+          className="absolute right-3 top-3 w-[40%] rounded-lg bg-white p-2 shadow-[0_6px_16px_-8px_rgba(15,17,20,.35)] ring-1 ring-black/5"
         >
           <svg viewBox="0 0 100 40" className="w-full">
             <path d="M0 38H100M0 26H100M0 14H100" stroke="rgba(15,17,20,.08)" strokeWidth="0.5" fill="none" />
@@ -654,9 +654,9 @@ export function BrollVisual({ accent }: VP) {
 
         <div
           data-ov="lower"
-          className="absolute bottom-3 left-3 flex items-stretch gap-2 rounded-lg bg-white py-1.5 pl-2 pr-3 shadow-[0_6px_16px_-8px_rgba(15,17,20,.35)] ring-1 ring-black/[0.05]"
+          className="absolute bottom-3 left-3 flex items-stretch gap-2 rounded-lg bg-white py-1.5 pl-2 pr-3 shadow-[0_6px_16px_-8px_rgba(15,17,20,.35)] ring-1 ring-black/5"
         >
-          <span className="w-0.5 rounded-full bg-[var(--a)]" />
+          <span className="w-0.5 rounded-full bg-(--a)" />
           <div className="text-[11px] leading-tight">
             <div className="font-medium">16:8 fasting</div>
             <div className="text-black/50">What the data shows</div>
@@ -666,12 +666,12 @@ export function BrollVisual({ accent }: VP) {
 
       <Card className="mt-auto space-y-1.5 px-3 py-2.5">
         {[0, 1, 2].map((row) => (
-          <div key={row} className="relative h-2 rounded-full bg-black/[0.06]">
+          <div key={row} className="relative h-2 rounded-full bg-black/6">
             {CLIPS.filter((c) => c.row === row).map((c) => (
               <span
                 key={c.left}
                 data-clip
-                className="absolute inset-y-0 origin-left rounded-full bg-[var(--a)]"
+                className="absolute inset-y-0 origin-left rounded-full bg-(--a)"
                 style={{ left: c.left, width: c.w }}
               />
             ))}
@@ -780,7 +780,7 @@ export function DeliveryVisual({ accent }: VP) {
             <li
               key={f.ext}
               data-file
-              className="flex items-center justify-between rounded-lg bg-black/[0.03] px-3 py-2 text-[13px] ring-1 ring-black/[0.04]"
+              className="flex items-center justify-between rounded-lg bg-black/3 px-3 py-2 text-[13px] ring-1 ring-black/4"
             >
               <div className="flex items-center gap-3">
                 <span className="rounded px-1.5 py-0.5 text-[10px] font-semibold" style={{ background: tint(18) }}>

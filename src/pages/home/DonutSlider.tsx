@@ -174,7 +174,7 @@ export default function DonutSlider() {
         <div className="mx-auto grid w-full max-w-5xl grid-rows-[.6fr,2fr] grid-cols-1 md:grid-cols-2 md:grid-rows-[.2fr,1fr] items-center gap-4 px-4 sm:px-6 md:px-10">
           {/* LEFT */}
           <div className="relative flex justify-center align-bottom w-full">
-            <div className="relative w-full  max-w-[320px] sm:max-w-[380px] md:max-w-[420px] mx-auto">
+            <div className="relative w-full max-w-[320px] sm:max-w-95 md:max-w-105 mx-auto">
               <svg ref={wheelRef} viewBox={`0 0 ${size} ${size}`} width="100%" height="100%" style={{ display: "block" }}>
                 {SEGMENTS.map((_, index) => {
                   const start = index * (SEGMENT_ANGLE + GAP_ANGLE);

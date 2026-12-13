@@ -26,7 +26,7 @@ function SliderCard({ card, cardRef }: SliderCardProps) {
     return (
         <div
             ref={cardRef}
-            className="absolute overflow-hidden rounded-[24px] will-change-transform"
+            className="absolute overflow-hidden rounded-3xl will-change-transform"
             style={{
                 width: CARD_W,
                 height: CARD_H,

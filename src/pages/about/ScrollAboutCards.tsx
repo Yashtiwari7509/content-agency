@@ -117,7 +117,7 @@ export default function WorkCards() {
 
               {/* Title + category */}
               <div className="row-title flex relative z-20 flex-1 flex-col gap-0.5 md:gap-1 min-w-0">
-                <h3 className="text-lg sm:text-2xl md:text-[2rem] font-semibold leading-snug tracking-[-0.025em] truncate">{p.title}</h3>
+                <h3 className="text-lg sm:text-2xl md:text-[2rem] font-semibold leading-snug tracking-tight truncate">{p.title}</h3>
                 <p className="text-[11px] uppercase tracking-[0.15em]">{p.category}</p>
               </div>
 

@@ -32,7 +32,7 @@ const ReviewSlider = () => {
           />
         ))}
       </div>
-      <div className="relative shrink-0 min-h-[3rem]">
+      <div className="relative shrink-0 min-h-12">
         {reviews.map((item, i) => (
           <div
             key={item.id}
@@ -47,7 +47,7 @@ const ReviewSlider = () => {
           </div>
         ))}
       </div>
-      <div className="relative min-h-[4.5rem] shrink-0 mb-6">
+      <div className="relative min-h-18 shrink-0 mb-6">
         {reviews.map((item, i) => (
           <blockquote
             key={item.id}

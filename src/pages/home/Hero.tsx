@@ -240,7 +240,7 @@ function TypeClip() {
       <p ref={textRef} className="inline-block" style={{ clipPath: "inset(0 calc((1 - var(--p)) * 100%) 0 0)" }}>
         {WORDS[0]}
       </p>
-      <p ref={caretRef} className="absolute top-[10%] bottom-[10%] w-[2px] bg-foreground" style={{ left: "calc(var(--p) * 100%)" }} />
+      <p ref={caretRef} className="absolute top-[10%] bottom-[10%] w-0.5 bg-foreground" style={{ left: "calc(var(--p) * 100%)" }} />
     </h4>
   );
 }

@@ -30,7 +30,7 @@ export default function SiteFooter() {
       <div className="max-w-6xl mx-auto">
         {/* Ambient glow */}
         <div
-          className="pointer-events-none absolute top-0 w-[900px] h-[500px] rounded-full opacity-10 blur-[120px]"
+          className="pointer-events-none absolute top-0 w-225 h-125 rounded-full opacity-10 blur-[120px]"
           style={{ background: `radial-gradient(ellipse, ${ACCENT}, transparent 40%)` }}
         />
         {/* ── Top stripe: CTA + socials ── */}
