@@ -3,7 +3,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Rahul1, Yash, Harsh } from "@/assets/ClientImage";
 import SectionHeader from "@/components/SectionHeader";
-import LazyImage from "@/components/LazyImage";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -71,7 +70,7 @@ export default function FoundersSection() {
 
             {/* Image + label wrapper */}
             <div className="relative w-full h-112.5 sm:h-125">
-              <LazyImage
+              <img
                 src={founder.src}
                 alt={founder.name}
                 loading="lazy"

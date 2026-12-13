@@ -7,7 +7,6 @@ import { useLenis } from "lenis/react";
 import { useEffect, useRef } from "react";
 import "./about.css";
 import { EyeIcon } from "lucide-react";
-import LazyImage from "@/components/LazyImage";
 
 gsap.registerPlugin(DrawSVGPlugin, ScrollTrigger);
 
@@ -62,10 +61,10 @@ const About = () => {
       <div className="w-full bg-background absolute top-0 z-0 hero-bg-mask h-[clamp(700px,100vh,800px)]"></div>
       <section className="absolute w-full top-0 z-0 h-[70vh]">
         <div className="absolute clouds top-40 left-1/7 z-0">
-          <LazyImage src={cloud} width={300} height={200} alt="" loading="lazy" />
+          <img src={cloud} width={300} height={200} alt="" loading="lazy" />
         </div>
         <div className="absolute clouds top-30 right-1/7 z-0">
-          <LazyImage src={cloud} width={300} height={200} alt="" loading="lazy" />
+          <img src={cloud} width={300} height={200} alt="" loading="lazy" />
         </div>
       </section>
 
@@ -78,7 +77,7 @@ const About = () => {
               </div>
               <div className="content">
                 <p className="px-2 py-1.5 rounded-full text-xs font-light tracking-wider bg-white/80 backdrop border border-background mb-4 uppercase w-fit mx-auto flex justify-center items-center gap-2">
-                  <LazyImage className="h-6 w-6" src={aboutLogo} alt="" loading="lazy" />
+                  <img className="h-6 w-6" src={aboutLogo} alt="" loading="lazy" />
                   Healthcare Content Agency
                 </p>
 

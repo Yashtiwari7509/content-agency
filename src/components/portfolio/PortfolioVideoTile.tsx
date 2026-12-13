@@ -13,7 +13,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { PortfolioVideo } from "./types";
-import LazyImage from "@/components/LazyImage";
 
 interface PortfolioVideoTileProps {
   video: PortfolioVideo;
@@ -57,7 +56,7 @@ const PortfolioVideoTile = ({ video, playbackId, label, wasDragged }: PortfolioV
       >
         <div className="relative aspect-video w-full overflow-hidden">
           {thumbnail ? (
-            <LazyImage
+            <img
               src={thumbnail}
               alt=""
               draggable={false}
