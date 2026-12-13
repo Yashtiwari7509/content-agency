@@ -36,44 +36,97 @@ interface NavDropdownProps {
   /** The label shown in the trigger button */
   label: string;
   items: DropdownItem[];
+  /** Controlled open state */
+  isOpen: boolean;
   /** Called by the parent to register the trigger button ref for underline tracking */
   buttonRef?: (el: HTMLButtonElement | null) => void;
   onOpen?: () => void;
+  onClose?: () => void;
+  onToggle?: () => void;
   /** Width class for the panel, e.g. "w-44" */
   panelWidth?: string;
   /** Optional click handler per item (overrides default href navigation) */
   onItemClick?: (item: DropdownItem) => void;
 }
 
-function NavDropdown({ label, items, buttonRef, onOpen, panelWidth = "w-44", onItemClick }: NavDropdownProps) {
+function NavDropdown({
+  label,
+  items,
+  isOpen,
+  buttonRef,
+  onOpen,
+  onClose,
+  onToggle,
+  panelWidth = "w-44",
+  onItemClick,
+}: NavDropdownProps) {
+  const openedByHoverRef = useRef(false);
+  const lastPointerTypeRef = useRef<string>("");
+
   return (
-    <div className="group relative" onMouseEnter={() => onOpen?.()}>
-      <button ref={buttonRef} className="flex items-center gap-1 px-4 py-2 select-none">
+    <div
+      className="relative"
+      onPointerEnter={(e) => {
+        if (e.pointerType !== "mouse") return;
+        openedByHoverRef.current = true;
+        onOpen?.();
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== "mouse") return;
+        openedByHoverRef.current = false;
+        onClose?.();
+      }}
+    >
+      <button
+        type="button"
+        ref={buttonRef}
+        aria-expanded={isOpen}
+        aria-haspopup="menu"
+        onPointerDown={(e) => {
+          lastPointerTypeRef.current = e.pointerType;
+        }}
+        onClick={() => {
+          const pointerType = lastPointerTypeRef.current;
+          lastPointerTypeRef.current = "";
+
+          // On desktop mouse, hover already opens the menu; avoid closing it on click
+          if (pointerType === "mouse" && isOpen && openedByHoverRef.current) {
+            return;
+          }
+
+          openedByHoverRef.current = false;
+          onToggle?.();
+        }}
+        className="flex cursor-pointer items-center gap-1 px-4 py-2 select-none"
+      >
         <p>{label}</p>
-        <ChevronDown className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-180" />
+        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-300", isOpen && "rotate-180")} />
       </button>
 
       {/* Invisible bridge so moving to the panel doesn't close the dropdown */}
-      <div className="absolute left-0 top-full h-3 w-full" />
+      <div className={cn("absolute left-0 top-full h-3 w-full", !isOpen && "pointer-events-none")} />
 
       <div
+        role="menu"
         className={cn(
           "absolute left-0 top-full mt-3 z-50 p-1 rounded-2xl border-black/10 border bg-white",
-          "opacity-0 scale-[0.97] pointer-events-none whitespace-nowrap",
-          "transition-[opacity,transform] duration-150 ease-out",
-          "group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto",
+          "whitespace-nowrap transition-[opacity,transform] duration-150 ease-out",
+          isOpen ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-[0.97] pointer-events-none",
           panelWidth,
         )}
       >
         {items.map((item) => (
           <a
             key={item.name}
+            role="menuitem"
             href={item.link}
             onClick={(e) => {
               if (onItemClick) {
                 e.preventDefault();
                 onItemClick(item);
               }
+              openedByHoverRef.current = false;
+              onClose?.();
             }}
             className="block cursor-pointer rounded-xl font-light px-3.5 py-2.5 text-[13px] transition-colors hover:bg-black hover:text-white"
           >
@@ -90,6 +143,7 @@ function NavDropdown({ label, items, buttonRef, onOpen, panelWidth = "w-44", onI
 export function NavbarTop() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<"services" | "explore" | null>(null);
   const location = useLocation();
   const { openContact } = useContact();
 
@@ -100,9 +154,10 @@ export function NavbarTop() {
 
   const { contextSafe } = useGSAP();
 
-  // Close mobile menu on route change
+  // Close mobile menu and dropdowns on route change
   useEffect(() => {
     setMobileOpen(false);
+    setOpenDropdown(null);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -172,6 +227,32 @@ export function NavbarTop() {
     gsap.to(underlineRef.current, { opacity: 0, duration: 0.2, ease: "power2.inOut", overwrite: "auto" });
   });
 
+  // Close touch/click-opened dropdown when tapping outside or pressing Escape
+  useEffect(() => {
+    if (!openDropdown) return;
+
+    const handlePointerDownOutside = (e: PointerEvent) => {
+      if (linksRowRef.current && !linksRowRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
+        hideUnderline();
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpenDropdown(null);
+        hideUnderline();
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDownOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDownOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [openDropdown]);
+
   const currentSections = location.pathname === "/about" ? aboutSections : homeSections;
 
   const scrollToSection = (link: string) => {
@@ -180,6 +261,32 @@ export function NavbarTop() {
       block: link === "#our-impact" ? "center" : "start",
     });
   };
+
+  const toggleDropdown = (key: "services" | "explore") => {
+    const next = openDropdown === key ? null : key;
+    setOpenDropdown(next);
+    if (next) moveUnderlineTo(key);
+    else hideUnderline();
+  };
+
+  const dropdownProps = (key: "services" | "explore") => ({
+    isOpen: openDropdown === key,
+    buttonRef: (el: HTMLButtonElement | null) => {
+      linkRefs.current[key] = el;
+    },
+    onOpen: () => {
+      setOpenDropdown(key);
+      moveUnderlineTo(key);
+    },
+    onClose: () => {
+      setOpenDropdown((prev) => (prev === key ? null : prev));
+    },
+    onToggle: () => toggleDropdown(key),
+    onItemClick: (item: DropdownItem) => {
+      scrollToSection(item.link);
+      hideUnderline();
+    },
+  });
 
   const isHome = location.pathname === "/";
 
@@ -206,7 +313,8 @@ export function NavbarTop() {
 
         <div
           ref={linksRowRef}
-          onMouseLeave={() => {
+          onPointerLeave={(e) => {
+            if (e.pointerType !== "mouse") return;
             // Mouse truly left the entire nav links area (including dropdown panel)
             hideUnderline();
           }}
@@ -218,40 +326,23 @@ export function NavbarTop() {
           />
 
           {/* Services dropdown — home route only */}
-          {isHome && (
-            <NavDropdown
-              label="Services"
-              items={servicesItems}
-              panelWidth="w-60"
-              buttonRef={(el) => {
-                linkRefs.current.services = el;
-              }}
-              onOpen={() => moveUnderlineTo("services")}
-              onItemClick={(item) => scrollToSection(item.link)}
-            />
-          )}
+          {isHome && <NavDropdown label="Services" items={servicesItems} panelWidth="w-60" {...dropdownProps("services")} />}
 
           {/* Explore dropdown */}
-          <NavDropdown
-            label="Explore"
-            items={currentSections}
-            panelWidth="w-36"
-            buttonRef={(el) => {
-              linkRefs.current.explore = el;
-            }}
-            onOpen={() => moveUnderlineTo("explore")}
-            onItemClick={(item) => scrollToSection(item.link)}
-          />
+          <NavDropdown label="Explore" items={currentSections} panelWidth="w-36" {...dropdownProps("explore")} />
           {isHome && (
             <NavLink
               ref={(el) => {
                 linkRefs.current["portfolio"] = el;
               }}
-              onMouseEnter={() => {
-                moveUnderlineTo("portfolio");
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") moveUnderlineTo("portfolio");
               }}
               to="#"
-              onClick={() => scrollToSection("#portfolio")}
+              onClick={() => {
+                setOpenDropdown(null);
+                scrollToSection("#portfolio");
+              }}
               viewTransition
               className="px-4 py-2"
             >
@@ -265,9 +356,10 @@ export function NavbarTop() {
               ref={(el) => {
                 linkRefs.current[item.link] = el;
               }}
-              onMouseEnter={() => {
-                moveUnderlineTo(item.link);
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") moveUnderlineTo(item.link);
               }}
+              onClick={() => setOpenDropdown(null)}
               to={item.link}
               viewTransition
               className="px-4 py-2"
