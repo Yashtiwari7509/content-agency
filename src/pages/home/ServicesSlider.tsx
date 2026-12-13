@@ -5,7 +5,7 @@ import { services } from "@/constant/workflowSection";
 
 // Each card is 288px wide (w-72) + 24px gap = 312px slot
 const CARD_SLOT_WIDTH = 312;
-const CARD_HEIGHT = 620;
+const CARD_HEIGHT = 180;
 
 export default function ServicesSlider() {
   return (

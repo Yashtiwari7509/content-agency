@@ -1,6 +1,5 @@
-import { useRef, Children } from "react";
+import { useRef, useState, useLayoutEffect, useCallback, Children } from "react";
 import { gsap } from "gsap";
-
 import { useGSAP } from "@gsap/react";
 import { Draggable } from "gsap/Draggable";
 
@@ -15,11 +14,38 @@ interface InfiniteSliderProps {
   direction?: "left" | "right";
   /** Width of each slide slot in px. Must match the width of children. Default: 350 */
   boxWidth?: number;
-  /** Height of the slider track in px. Default: 250 */
+  /** Height of the slider track in px. Default: 120 */
   boxHeight?: number;
   /** Custom slide items. When provided, replaces the default review cards. */
   children?: React.ReactNode;
-  reviews?: any;
+  reviews?: review[];
+}
+
+interface LayoutMetrics {
+  effectiveBoxWidth: number;
+  effectiveBoxHeight: number;
+  repeatCount: number;
+}
+
+function computeLayout(
+  containerWidth: number,
+  baseCount: number,
+  boxWidthProp?: number,
+  boxHeightProp?: number,
+): LayoutMetrics {
+  const safeWidth = containerWidth > 0 ? containerWidth : typeof window !== "undefined" ? window.innerWidth : 1024;
+  const defaultWidth = 350;
+  const effectiveBoxWidth = boxWidthProp ?? (safeWidth < 400 ? Math.max(260, Math.min(defaultWidth, safeWidth - 24)) : defaultWidth);
+  const effectiveBoxHeight = boxHeightProp ?? (effectiveBoxWidth < 310 ? 132 : 120);
+  const baseWrapWidth = baseCount * effectiveBoxWidth;
+  const minRequiredWidth = safeWidth + effectiveBoxWidth;
+  const repeatCount = baseWrapWidth > 0 ? Math.max(1, Math.ceil(minRequiredWidth / baseWrapWidth)) : 1;
+
+  return {
+    effectiveBoxWidth,
+    effectiveBoxHeight,
+    repeatCount,
+  };
 }
 
 const InfiniteSlider = ({
@@ -29,198 +55,241 @@ const InfiniteSlider = ({
   children,
   reviews,
 }: InfiniteSliderProps) => {
+  const rootRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
   const boxesRef = useRef<HTMLDivElement>(null);
-  const insideRef = useRef<HTMLDivElement[]>([]);
   const proxyRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<gsap.core.Tween | null>(null);
-  const draggableRef = useRef<any>(null);
-  if (!reviews) {
-    return;
-  }
+  const progressRef = useRef(0);
+  const viewWidthRef = useRef(typeof window !== "undefined" ? window.innerWidth : 1024);
 
-  // Determine slide count from children or fallback to reviews
-  const childCount = children ? Children.count(children) : reviews.length;
+  const childArray = Children.toArray(children);
+  const hasChildren = childArray.length > 0;
+  const reviewList: review[] = Array.isArray(reviews) ? reviews : [];
+  const baseCount = hasChildren ? childArray.length : reviewList.length;
 
-  const numBoxes = childCount;
-  const boxWidth = boxWidthProp ?? 350;
-  const boxHeight = boxHeightProp ?? 250;
+  const [layout, setLayout] = useState<LayoutMetrics>(() =>
+    computeLayout(viewWidthRef.current, baseCount, boxWidthProp, boxHeightProp),
+  );
 
-  // const imgWidth = boxWidth - 6;
-  // const imgHeight = boxHeight - 14;
+  const { effectiveBoxWidth, effectiveBoxHeight, repeatCount } = layout;
+  const totalBoxes = baseCount * repeatCount;
 
-  useGSAP(() => {
-    if (!wrapperRef.current || !viewportRef.current || !boxesRef.current || !proxyRef.current) return;
+  const syncDimensions = useCallback(() => {
+    const root = rootRef.current;
+    if (!root || baseCount === 0) return;
 
-    const wrapper = wrapperRef.current;
-    const viewport = viewportRef.current;
-    let boxes = boxesRef.current;
-    const proxy = proxyRef.current;
+    const measuredWidth = root.clientWidth;
+    if (measuredWidth <= 0) return;
 
-    let directionVal = direction === "left" ? -1 : 1;
-    let viewWidth = window.innerWidth;
-    const wrapWidth = numBoxes * boxWidth;
-    const wrapVal = gsap.utils.wrap(0, wrapWidth);
-    const wrapProgress = gsap.utils.wrap(0, 1);
+    viewWidthRef.current = measuredWidth;
+    const next = computeLayout(measuredWidth, baseCount, boxWidthProp, boxHeightProp);
 
-    gsap.set([wrapper, viewport], { height: boxHeight, xPercent: -50 });
-    gsap.set(boxes, { left: -boxWidth });
-
-    const stringX = directionVal === -1 ? `-=${wrapWidth}` : `+=${wrapWidth}`;
-
-    const animation = gsap.to(boxes.children, {
-      repeat: -1,
-      duration: 20,
-      x: stringX,
-      ease: "none",
-      paused: false,
-      modifiers: {
-        x: function (x, target) {
-          let xVal: number;
-          if (directionVal === -1) {
-            xVal = ((parseInt(x) - wrapWidth) % wrapWidth) + wrapWidth;
-          } else {
-            xVal = parseInt(x) % wrapWidth;
-          }
-          (target as HTMLElement).style.visibility = xVal - boxWidth > viewWidth ? "hidden" : "visible";
-          return `${xVal}px`;
-        },
-      },
+    setLayout((prev) => {
+      if (
+        prev.effectiveBoxWidth === next.effectiveBoxWidth &&
+        prev.effectiveBoxHeight === next.effectiveBoxHeight &&
+        prev.repeatCount === next.repeatCount
+      ) {
+        animationRef.current?.render(animationRef.current.time(), false, true);
+        return prev;
+      }
+      return next;
     });
+  }, [baseCount, boxWidthProp, boxHeightProp]);
 
-    animationRef.current = animation;
+  useLayoutEffect(() => {
+    syncDimensions();
 
-    // Draggable implementation to follow pointer; resume left after inertia
-    const draggableInstance = Draggable.create(proxy, {
-      type: "x",
-      trigger: wrapper,
-      inertia: true,
-      // onPress: function () {
-      //   animation.pause();
-      // },
-      onDrag: function () {
-        const dragValue = (-directionVal * wrapVal(this.deltaX)) / wrapWidth;
-        const currentProgressAnim = animation.progress();
-        const endProgress = wrapProgress(currentProgressAnim - dragValue);
-        animation.progress(endProgress);
-      },
-      onThrowUpdate: function () {
-        const dragValue = (-directionVal * wrapVal(this.deltaX)) / wrapWidth;
-        const currentProgressAnim = animation.progress();
-        const endProgress = wrapProgress(currentProgressAnim - dragValue);
-        animation.progress(endProgress);
-      },
-      onThrowComplete: function () {
-        animation.timeScale(1);
-        animation.play();
-      },
-    });
+    const root = rootRef.current;
+    if (!root) return;
 
-    draggableRef.current = draggableInstance;
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            syncDimensions();
+          })
+        : null;
 
-    const handleResize = () => {
-      viewWidth = viewport.offsetWidth;
-      animation.render(animation.time(), false, true);
-    };
-
-    const handleMouseEnter = () => {
-      gsap.to(animation, {
-        timeScale: 0,
-        duration: 2,
-        ease: "power4.out",
-      });
-    };
-
-    const handleMouseLeave = () => {
-      gsap.to(animation, {
-        timeScale: 1,
-        duration: 2,
-        ease: "power4.Out",
-      });
-    };
-
-    window.addEventListener("resize", handleResize);
-    wrapper.addEventListener("mouseenter", handleMouseEnter);
-    wrapper.addEventListener("mouseleave", handleMouseLeave);
-
-    animation.play();
+    observer?.observe(root);
+    window.addEventListener("resize", syncDimensions);
 
     return () => {
-      window.removeEventListener("resize", handleResize);
-      wrapper.removeEventListener("mouseenter", handleMouseEnter);
-      wrapper.removeEventListener("mouseleave", handleMouseLeave);
-      if (draggableInstance && draggableInstance[0]) {
-        draggableInstance[0].kill();
-      }
-      animation.kill();
+      observer?.disconnect();
+      window.removeEventListener("resize", syncDimensions);
     };
-  }, []);
+  }, [syncDimensions]);
+
+  useGSAP(
+    () => {
+      const wrapper = wrapperRef.current;
+      const boxes = boxesRef.current;
+      const proxy = proxyRef.current;
+      if (!wrapper || !boxes || !proxy || totalBoxes === 0) return;
+
+      const directionVal = direction === "left" ? -1 : 1;
+      const wrapWidth = totalBoxes * effectiveBoxWidth;
+      const wrapVal = gsap.utils.wrap(0, wrapWidth);
+      const wrapProgress = gsap.utils.wrap(0, 1);
+      const duration = 20 * repeatCount;
+
+      gsap.set(boxes, { left: -effectiveBoxWidth });
+      gsap.set(boxes.children, {
+        x: (i: number) => i * effectiveBoxWidth,
+        force3D: true,
+      });
+
+      const stringX = directionVal === -1 ? `-=${wrapWidth}` : `+=${wrapWidth}`;
+
+      const animation = gsap.to(boxes.children, {
+        repeat: -1,
+        duration,
+        x: stringX,
+        ease: "none",
+        paused: false,
+        modifiers: {
+          x: function (x: string, target: Element) {
+            const xVal = wrapVal(parseFloat(x));
+            (target as HTMLElement).style.visibility =
+              xVal - effectiveBoxWidth > viewWidthRef.current ? "hidden" : "visible";
+            return `${xVal}px`;
+          },
+        },
+        onUpdate: () => {
+          progressRef.current = animation.progress();
+        },
+      });
+
+      animationRef.current = animation;
+      if (progressRef.current > 0) {
+        animation.progress(progressRef.current);
+      }
+
+      // Draggable implementation to follow pointer; resume after drag/inertia
+      const draggableInstance = Draggable.create(proxy, {
+        type: "x",
+        trigger: wrapper,
+        inertia: true,
+        onDrag: function () {
+          const dragValue = (-directionVal * this.deltaX) / wrapWidth;
+          const endProgress = wrapProgress(animation.progress() - dragValue);
+          animation.progress(endProgress);
+        },
+        onThrowUpdate: function () {
+          const dragValue = (-directionVal * this.deltaX) / wrapWidth;
+          const endProgress = wrapProgress(animation.progress() - dragValue);
+          animation.progress(endProgress);
+        },
+        onDragEnd: function () {
+          if (!this.isThrowing) {
+            animation.timeScale(1);
+            animation.play();
+          }
+        },
+        onThrowComplete: function () {
+          animation.timeScale(1);
+          animation.play();
+        },
+      });
+
+      const handlePointerEnter = (e: PointerEvent) => {
+        if (e.pointerType !== "mouse") return;
+        gsap.to(animation, {
+          timeScale: 0,
+          duration: 2,
+          ease: "power4.out",
+          overwrite: "auto",
+        });
+      };
+
+      const handlePointerLeave = (e: PointerEvent) => {
+        if (e.pointerType !== "mouse") return;
+        gsap.to(animation, {
+          timeScale: 1,
+          duration: 2,
+          ease: "power4.out",
+          overwrite: "auto",
+        });
+      };
+
+      wrapper.addEventListener("pointerenter", handlePointerEnter);
+      wrapper.addEventListener("pointerleave", handlePointerLeave);
+
+      animation.play();
+
+      return () => {
+        wrapper.removeEventListener("pointerenter", handlePointerEnter);
+        wrapper.removeEventListener("pointerleave", handlePointerLeave);
+        if (draggableInstance && draggableInstance[0]) {
+          draggableInstance[0].kill();
+        }
+        animation.kill();
+        animationRef.current = null;
+      };
+    },
+    {
+      scope: rootRef,
+      dependencies: [direction, effectiveBoxWidth, effectiveBoxHeight, repeatCount, totalBoxes],
+      revertOnUpdate: true,
+    },
+  );
+
+  if (baseCount === 0) {
+    return null;
+  }
 
   return (
-    <div className="h-fit w-full flex flex-col items-center justify-center py-8 px-4">
-      <div className="relative w-full h-30!" style={{ height: `${boxHeight}px` }}>
-        <div
-          data-cursor="drag"
-          ref={wrapperRef}
-          className="absolute h-30! cursor-grab active:cursor-grabbing"
-          style={{
-            width: "100%",
-            top: "0",
-            left: "50%",
-          }}
-        >
-          <div ref={boxesRef} style={{ willChange: "auto" }} className="relative">
-            {children
-              ? Children.map(children, (child, i) => (
-                  <div
-                    key={i}
-                    style={{ transform: `translateX(${i * boxWidth}px)`, willChange: "auto", width: `${boxWidth}px` }}
-                    className="absolute flex items-center justify-center "
-                  >
-                    <div className="absolute -z-10 h-full w-full blur-xs radial-blur-b"/>
-                    {child}
-                  </div>
-                ))
-              : reviews.map((review: review, i: number) => (
-                  <figure
-                    key={review.username}
-                    style={{ transform: `translateX(${i * 350}px)`, willChange: "auto" }}
-                    className="absolute h-30 w-87.5 px-4"
-                  >
-                    <div className="absolute -z-10 w-full h-full radial-blur-b"></div>
+    <div ref={rootRef} className="h-fit w-full min-w-0 overflow-x-clip flex flex-col items-center justify-center py-8">
+      <div className="relative w-full" style={{ height: `${effectiveBoxHeight}px` }}>
+        <div data-cursor="drag" ref={wrapperRef} className="absolute inset-0 cursor-grab active:cursor-grabbing">
+          <div ref={boxesRef} style={{ willChange: "transform" }} className="relative h-full w-full">
+            {Array.from({ length: repeatCount }).flatMap((_, repeatIdx) =>
+              hasChildren
+                ? childArray.map((child, i) => (
                     <div
-                      ref={(r) => {
-                        if (r) insideRef.current[i] = r;
-                      }}
-                      className="cursor-pointer h-full inside-card overflow-hidden rounded-xl bg-white border p-4"
+                      key={`${repeatIdx}-${i}`}
+                      style={{ willChange: "transform", width: `${effectiveBoxWidth}px` }}
+                      className="absolute top-0 left-0 flex h-full items-center justify-center"
                     >
-                      <div className="flex flex-row items-center gap-2">
-                        <img className="rounded-full" width="32" height="32" alt={review.name} src={review.img} loading="lazy" />
-                        <div className="flex flex-col">
-                          <figcaption className="text-sm font-medium dark:text-white">{review.name}</figcaption>
-                          <p className="text-xs font-light dark:text-white/40">{review.username}</p>
-                        </div>
-                      </div>
-                      <blockquote className="mt-3 text-sm">{review.body}</blockquote>
+                      <div className="absolute -z-10 h-full w-full blur-xs radial-blur-b" />
+                      {child}
                     </div>
-                  </figure>
-                ))}
+                  ))
+                : reviewList.map((reviewItem: review, i: number) => (
+                    <figure
+                      key={`${repeatIdx}-${reviewItem.username}-${i}`}
+                      style={{
+                        willChange: "transform",
+                        width: `${effectiveBoxWidth}px`,
+                        height: `${effectiveBoxHeight}px`,
+                      }}
+                      className="absolute top-0 left-0 px-3 sm:px-4"
+                    >
+                      <div className="absolute -z-10 w-full h-full radial-blur-b"></div>
+                      <div className="cursor-pointer h-full inside-card overflow-hidden rounded-xl bg-white border p-4">
+                        <div className="flex flex-row items-center gap-2">
+                          <img
+                            className="rounded-full"
+                            width="32"
+                            height="32"
+                            alt={reviewItem.name}
+                            src={reviewItem.img}
+                            loading="lazy"
+                          />
+                          <div className="flex flex-col">
+                            <figcaption className="text-sm font-medium dark:text-white">{reviewItem.name}</figcaption>
+                            <p className="text-xs font-light dark:text-white/40">{reviewItem.username}</p>
+                          </div>
+                        </div>
+                        <blockquote className="mt-3 text-xs sm:text-sm">{reviewItem.body}</blockquote>
+                      </div>
+                    </figure>
+                  )),
+            )}
           </div>
         </div>
 
-        <div
-          ref={viewportRef}
-          className="absolute pointer-events-none rounded-lg h-fit"
-          style={{
-            width: "calc(100% + 8px)",
-            top: "0",
-            left: "50%",
-            transform: "translateX(-50%)",
-          }}
-        ></div>
-
-        <div ref={proxyRef} className="absolute" style={{ visibility: "hidden" }}></div>
+        <div ref={proxyRef} className="pointer-events-none absolute top-0 left-0 h-0 w-0 opacity-0" aria-hidden="true" />
       </div>
     </div>
   );

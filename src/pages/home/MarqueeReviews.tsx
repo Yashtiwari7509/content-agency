@@ -13,7 +13,7 @@ export default function MarqueeReviews() {
       />
 
       <div id="Marqee-slider" className="max-w-7xl mx-auto pb-20 relative flex items-center overflow-hidden">
-        <div>
+        <div className="w-full min-w-0">
           <InfiniteSlider reviews={reviews1} direction="left" />
           <InfiniteSlider reviews={reviews2} direction="right" />
           <InfiniteSlider reviews={reviews3} direction="left" />
